@@ -82,7 +82,7 @@ docker run -p 8080:8080 -e LLM_SHIELD_API_KEY=change-me llm-shield:latest
 ```
 
 ### Cloud PaaS (Render, Railway, Fly.io, Cloud Run)
-- **Render:** Use the included [render.yaml](render.yaml) Blueprint (Docker runtime, `/health` health check).
+- **Render (No Docker required):** Use the included [render.yaml](render.yaml) Blueprint (native Python runtime, `/health` health check).
 - **Railway / Heroku / Buildpacks:** Uses [Procfile](Procfile) (`python -m llm_shield serve --host 0.0.0.0 --port ${PORT:-8080}`).
 - **Environment Variables:** Set `LLM_SHIELD_HOST=0.0.0.0`, `PORT=8080`, `LLM_SHIELD_API_KEY`, and optionally `LLM_SHIELD_UPSTREAM_URL` + `LLM_SHIELD_UPSTREAM_API_KEY`. When `LLM_SHIELD_API_KEY` is set, `/metrics` and `/v1/*` require `Authorization: Bearer <key>` or `X-API-Key: <key>`, while `/health` stays open for platform health probes.
 

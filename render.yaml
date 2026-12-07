@@ -1,10 +1,14 @@
 services:
   - type: web
     name: llm-shield
-    runtime: docker
+    runtime: python
     plan: free
+    buildCommand: pip install --no-deps .
+    startCommand: python -m llm_shield serve --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
       - key: LLM_SHIELD_HOST
         value: 0.0.0.0
       - key: LLM_SHIELD_API_KEY
