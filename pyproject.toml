@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-shield"
+version = "0.1.0"
+description = "Zero-dependency LLM Security Layer protecting against prompt injection, jailbreaks, and data leaks with a measurable red-team benchmark."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+llm-shield = "llm_shield.cli:main"
