@@ -12,6 +12,7 @@ from typing import Any, Callable, Mapping, Optional
 from llm_shield.config import DeploymentConfig, build_upstream_llm_fn
 from llm_shield.engine import SecurityEngine
 from llm_shield.middleware import ShieldedLLMClient
+from llm_shield.ui import DASHBOARD_HTML
 
 
 def _default_llm_backend(messages: list[dict[str, str]]) -> str:
@@ -69,6 +70,12 @@ class ShieldRouter:
         path: str,
         headers: Optional[Mapping[str, str]] = None,
     ) -> tuple[int, dict[str, Any]]:
+        if path in ("/", "/index.html"):
+            return HTTPStatus.OK, {
+                "service": "llm-shield",
+                "status": "ok",
+                "endpoints": ["/health", "/metrics", "/v1/scan/input", "/v1/scan/context", "/v1/scan/output", "/v1/scan/tool_call", "/v1/chat/completions"],
+            }
         if path == "/health":
             return HTTPStatus.OK, {
                 "status": "ok",
@@ -230,7 +237,19 @@ class ShieldHTTPServer:
                 self.end_headers()
                 self.wfile.write(body)
 
+            def _send_html(self, status: int, html: str) -> None:
+                body = html.encode("utf-8")
+                self.send_response(status)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                self.wfile.write(body)
+
             def do_GET(self) -> None:  # noqa: N802
+                if self.path in ("/", "/index.html"):
+                    self._send_html(HTTPStatus.OK, DASHBOARD_HTML)
+                    return
                 status, payload = router.handle_get(self.path, headers=self.headers)
                 self._send_json(status, payload)
 

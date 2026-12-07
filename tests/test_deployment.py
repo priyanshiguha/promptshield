@@ -7,6 +7,7 @@ import unittest
 from llm_shield.config import build_upstream_llm_fn, load_config_from_env
 from llm_shield.models import DLPAction
 from llm_shield.server import ShieldRouter
+from llm_shield.ui import DASHBOARD_HTML
 
 
 class _FakeHTTPResp:
@@ -54,7 +55,12 @@ class TestDeployment(unittest.TestCase):
     def test_router_api_key_auth_and_payload_limit(self) -> None:
         router = ShieldRouter(api_key="top-secret-key", max_body_bytes=128)
 
-        # /health stays open for load balancers
+        # / and /health stay open for browser UI & load balancers
+        status, root = router.handle_get("/")
+        self.assertEqual(status, 200)
+        self.assertEqual(root["service"], "llm-shield")
+        self.assertIn("LLM Shield", DASHBOARD_HTML)
+
         status, health = router.handle_get("/health")
         self.assertEqual(status, 200)
         self.assertEqual(health["status"], "ok")
