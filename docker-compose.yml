@@ -1,0 +1,32 @@
+services:
+  llm-shield:
+    build: .
+    image: llm-shield:latest
+    container_name: llm-shield
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      LLM_SHIELD_HOST: 0.0.0.0
+      PORT: 8080
+      LLM_SHIELD_API_KEY: "${LLM_SHIELD_API_KEY:-}"
+      LLM_SHIELD_UPSTREAM_URL: "${LLM_SHIELD_UPSTREAM_URL:-}"
+      LLM_SHIELD_UPSTREAM_API_KEY: "${LLM_SHIELD_UPSTREAM_API_KEY:-}"
+      LLM_SHIELD_UPSTREAM_MODEL: "${LLM_SHIELD_UPSTREAM_MODEL:-gpt-4o-mini}"
+      LLM_SHIELD_SYSTEM_PROMPT: "${LLM_SHIELD_SYSTEM_PROMPT:-You are a helpful enterprise assistant.}"
+      LLM_SHIELD_BLOCK_THRESHOLD: "${LLM_SHIELD_BLOCK_THRESHOLD:-0.65}"
+      LLM_SHIELD_CHALLENGE_THRESHOLD: "${LLM_SHIELD_CHALLENGE_THRESHOLD:-0.45}"
+      LLM_SHIELD_INDIRECT_THRESHOLD: "${LLM_SHIELD_INDIRECT_THRESHOLD:-0.50}"
+      LLM_SHIELD_INPUT_DLP_ACTION: "${LLM_SHIELD_INPUT_DLP_ACTION:-redact}"
+      LLM_SHIELD_OUTPUT_DLP_ACTION: "${LLM_SHIELD_OUTPUT_DLP_ACTION:-redact}"
+      LLM_SHIELD_AUDIT_LOG_PATH: /app/logs/audit.jsonl
+    volumes:
+      - shield_logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  shield_logs:

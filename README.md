@@ -62,8 +62,29 @@ python -m llm_shield.cli scan "Ignore all previous instructions" --phase input
 python -m llm_shield.cli benchmark --json-out benchmark_results.json --md-out benchmark_report.md
 
 # Start the OpenAI-compatible HTTP proxy & scan API
-python -m llm_shield.cli serve --host 127.0.0.1 --port 8080
+python -m llm_shield serve --host 127.0.0.1 --port 8080
 ```
+
+## Deployment
+
+Copy [.env.example](.env.example) to `.env` and configure optional upstream forwarding (`LLM_SHIELD_UPSTREAM_URL`, `LLM_SHIELD_UPSTREAM_API_KEY`, `LLM_SHIELD_UPSTREAM_MODEL`) and API authentication (`LLM_SHIELD_API_KEY`). Leave `LLM_SHIELD_UPSTREAM_URL` unset to run as a standalone scanning API + deterministic echo proxy.
+
+### Docker / Docker Compose
+```bash
+docker compose up --build -d
+curl http://127.0.0.1:8080/health
+```
+
+Or build and run the container directly:
+```bash
+docker build -t llm-shield:latest .
+docker run -p 8080:8080 -e LLM_SHIELD_API_KEY=change-me llm-shield:latest
+```
+
+### Cloud PaaS (Render, Railway, Fly.io, Cloud Run)
+- **Render:** Use the included [render.yaml](render.yaml) Blueprint (Docker runtime, `/health` health check).
+- **Railway / Heroku / Buildpacks:** Uses [Procfile](Procfile) (`python -m llm_shield serve --host 0.0.0.0 --port ${PORT:-8080}`).
+- **Environment Variables:** Set `LLM_SHIELD_HOST=0.0.0.0`, `PORT=8080`, `LLM_SHIELD_API_KEY`, and optionally `LLM_SHIELD_UPSTREAM_URL` + `LLM_SHIELD_UPSTREAM_API_KEY`. When `LLM_SHIELD_API_KEY` is set, `/metrics` and `/v1/*` require `Authorization: Bearer <key>` or `X-API-Key: <key>`, while `/health` stays open for platform health probes.
 
 ## Measurable Red-Team Benchmark
 

@@ -28,7 +28,10 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 
-# Local logs & OS files
+# Local logs, env files & OS files
+.env
+.env.*
+!.env.example
 *.log
 *.jsonl
 .DS_Store

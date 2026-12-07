@@ -1,0 +1,16 @@
+.git
+.github
+__pycache__
+*.py[cod]
+.pytest_cache
+.venv
+venv
+tests
+benchmark
+benchmark_results.json
+benchmark_report.md
+.env
+*.log
+*.jsonl
+.DS_Store
+Thumbs.db

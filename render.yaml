@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: llm-shield
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: LLM_SHIELD_HOST
+        value: 0.0.0.0
+      - key: LLM_SHIELD_API_KEY
+        generateValue: true
+      - key: LLM_SHIELD_UPSTREAM_URL
+        sync: false
+      - key: LLM_SHIELD_UPSTREAM_API_KEY
+        sync: false
+      - key: LLM_SHIELD_UPSTREAM_MODEL
+        value: gpt-4o-mini

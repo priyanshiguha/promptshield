@@ -1,0 +1,1 @@
+web: python -m llm_shield serve --host 0.0.0.0 --port ${PORT:-8080}

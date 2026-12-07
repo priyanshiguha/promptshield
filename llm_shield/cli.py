@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import signal
 import sys
 from typing import Optional
 
+from llm_shield.config import load_config_from_env
 from llm_shield.engine import SecurityEngine
 from llm_shield.server import ShieldHTTPServer
 
@@ -30,8 +32,8 @@ def build_parser() -> argparse.ArgumentParser:
     scan_p.add_argument("--canary", default="", help="Canary token to check during output scan")
 
     serve_p = sub.add_parser("serve", help="Start the LLM Shield HTTP proxy & scan API")
-    serve_p.add_argument("--host", default="127.0.0.1")
-    serve_p.add_argument("--port", type=int, default=8080)
+    serve_p.add_argument("--host", default=None, help="Bind host (defaults to LLM_SHIELD_HOST or 127.0.0.1)")
+    serve_p.add_argument("--port", type=int, default=None, help="Bind port (defaults to PORT / LLM_SHIELD_PORT / 8080)")
 
     bench_p = sub.add_parser("benchmark", help="Run the measurable red-team benchmark suite")
     bench_p.add_argument("--json-out", default="benchmark_results.json", help="Path for JSON report")
@@ -60,8 +62,23 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 0 if res.allowed else 2
 
     if args.command == "serve":
-        srv = ShieldHTTPServer(host=args.host, port=args.port)
-        print(f"LLM Shield HTTP server listening on http://{srv.host}:{srv.port}", flush=True)
+        cfg = load_config_from_env()
+        if args.host is not None:
+            cfg.host = args.host
+        if args.port is not None:
+            cfg.port = args.port
+        srv = ShieldHTTPServer.from_config(cfg)
+
+        def _handle_signal(_signum: int, _frame: object) -> None:
+            raise KeyboardInterrupt
+
+        signal.signal(signal.SIGTERM, _handle_signal)
+        print(
+            f"LLM Shield HTTP server listening on http://{srv.host}:{srv.port} "
+            f"(upstream={'enabled' if srv.router.upstream_configured else 'echo'}, "
+            f"auth={'enabled' if cfg.api_key else 'disabled'})",
+            flush=True,
+        )
         try:
             srv.start(background=False)
         except KeyboardInterrupt:
